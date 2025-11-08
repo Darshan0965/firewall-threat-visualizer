@@ -1,0 +1,138 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+}
+
+h2 {
+  text-align: center;
+  color: #0078d7;
+}
+
+.table-container {
+  margin: 30px auto;
+  width: 90%;
+  overflow-x: auto;
+}
+
+.data {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.data th, .data td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+}
+
+.data th {
+  background-color: #0078d7;
+  color: white;
+}
+
+.data tr td:nth-child(5) {
+  font-weight: bold;
+}
+
+.data tr td:nth-child(5)::before {
+  content: "🔥 ";
+}
+
+.data tr:hover {
+  background-color: #f0f8ff;
+}
+
+.filter-form {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.filter-group {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.filter-group input[type="text"],
+.filter-group input[type="number"] {
+  padding: 10px 15px;
+  border: 2px solid #0078d7;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.3s ease;
+  width: 200px;
+}
+
+.filter-group input:focus {
+  outline: none;
+  border-color: #005a9e;
+  box-shadow: 0 0 5px rgba(0, 120, 215, 0.5);
+}
+
+.filter-group button {
+  padding: 10px 20px;
+  background-color: #0078d7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.filter-group button:hover {
+  background-color: #005a9e;
+}
+
+button {
+  margin: 10px;
+  padding: 10px 20px;
+  background-color: #0078d7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #005a9e;
+}
+
+.insight-box {
+  text-align: center;
+  background: #fff3cd;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #ffeeba;
+  margin-top: 20px;
+}
+
+.threat-meter {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.meter-container {
+  width: 80%;
+  max-width: 600px;
+  height: 30px;
+  background-color: #e0e0e0;
+  border-radius: 15px;
+  margin: 0 auto;
+  overflow: hidden;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+}
+
+.meter-fill {
+  height: 100%;
+  background: linear-gradient(to right, #dc3545, #f39c12);
+  transition: width 0.5s ease-in-out;
+  width: var(--threat-width, 0%);
+}

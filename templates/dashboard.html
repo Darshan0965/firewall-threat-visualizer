@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NGFW Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f2027;
+      color: white;
+      padding: 20px;
+    }
+    h2 {
+      color: #00ffff;
+    }
+    .chart-container {
+      width: 400px;
+      margin: 20px auto;
+    }
+    .tabs {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tabs button {
+      padding: 10px 20px;
+      background-color: #00ffff;
+      border: none;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #444;
+      text-align: center;
+    }
+    th {
+      background-color: #222;
+    }
+    tr:hover {
+      background-color: #333;
+      cursor: pointer;
+    }
+    .admin-box, .analyst-box, .guest-box {
+      display: none;
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #1a1a1a;
+      border: 1px solid #444;
+    }
+    ul {
+      margin-left: 20px;
+    }
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .logout-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #ff4b2b;
+    }
+    .bar-container {
+      background-color: #333;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 10px;
+      margin-top: 5px;
+    }
+    .bar-fill {
+      height: 100%;
+      background-color: #00ffff;
+    }
+  </style>
+</head>
+<body>
+  <form method="GET" action="/">
+    <button class="logout-btn">🚪 Logout</button>
+  </form>
+
+  <h2>Welcome, {{ username }} 👋</h2>
+  {% if username == 'admin' %}
+    <p>You have full control over firewall rules, threat analytics, and user access.</p>
+  {% elif username == 'analyst' %}
+    <p>Analyze threat patterns and generate reports.</p>
+  {% else %}
+    <p>Guest mode: view-only access to threat summaries.</p>
+  {% endif %}
+
+  <div class="tabs">
+    {% if username == 'admin' %}
+      <button onclick="showSection('users')">Manage Users</button>
+      <button onclick="showSection('firewall')">Firewall Rules</button>
+      <button onclick="showSection('settings')">System Settings</button>
+    {% elif username == 'analyst' %}
+      <button onclick="showSection('report')">Generate Report</button>
+      <button onclick="showSection('analytics')">Threat Analytics</button>
+    {% else %}
+      <button onclick="showSection('summary')">Guest Summary</button>
+    {% endif %}
+  </div>
+
+  <div id="users" class="admin-box">
+    <h3>👥 Manage Users</h3>
+    <ul>
+      <li>Create new user accounts with role-based access</li>
+      <li>Update passwords and credentials securely</li>
+      <li>Assign roles: admin, analyst, guest</li>
+      <li>Deactivate or delete inactive users</li>
+      <li>Audit login history and access logs</li>
+      <li>Enforce multi-factor authentication (MFA)</li>
+    </ul>
+  </div>
+
+  <div id="firewall" class="admin-box">
+    <h3>🛡️ Firewall Rules</h3>
+    <ul>
+      <li>Block incoming traffic from blacklisted IPs</li>
+      <li>Allow only HTTPS and SSH protocols</li>
+      <li>Rate-limit requests from suspicious sources</li>
+      <li>Drop packets with malformed headers</li>
+      <li>Log all denied connections for review</li>
+      <li>Enable intrusion prevention system (IPS)</li>
+      <li>Whitelist internal subnet: 192.168.0.0/16</li>
+    </ul>
+  </div>
+
+  <div id="settings" class="admin-box">
+    <h3>⚙️ System Settings</h3>
+    <ul>
+      <li>Set log retention period (default: 30 days)</li>
+      <li>Configure alert thresholds for anomalies</li>
+      <li>Enable auto-update for threat signatures</li>
+      <li>Schedule daily backups at 2:00 AM</li>
+      <li>Customize dashboard theme and layout</li>
+      <li>Set export format: CSV or JSON</li>
+      <li>Enable email notifications for critical events</li>
+      <li>Manage API keys and external integrations</li>
+    </ul>
+  </div>
+
+  <div id="report" class="analyst-box">
+    <h3>📄 Generate Report</h3>
+    <p>Report generation is disabled in this version.</p>
+  </div>
+
+  <div id="analytics" class="analyst-box">
+    <h3>📊 Threat Analytics</h3>
+    <p>Review anomaly trends and top source IPs below.</p>
+  </div>
+
+  <div id="summary" class="guest-box">
+    <h3>📋 Threat Summary</h3>
+    <p>Here’s a quick overview of recent anomalies and top source IPs:</p>
+    <ul>
+      <li>🔸 Most common anomaly: <strong>{{ table_data[0].anomaly if table_data else 'N/A' }}</strong></li>
+      <li>🔸 Top source IP: <strong>{{ table_data[0].ip_src if table_data else 'N/A' }}</strong></li>
+      <li>🔸 Total entries: <strong>{{ table_data|length }}</strong></li>
+    </ul>
+  </div>
+
+  <div class="chart-container"><canvas id="anomalyChart"></canvas></div>
+  <div class="chart-container"><canvas id="sourceChart"></canvas></div>
+
+  <h3>Threat Log</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Frame Length</th>
+        <th>Source IP</th>
+        <th>Destination IP</th>
+        <th>Anomaly</th>
+        <th>Tracker</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in table_data %}
+        <tr onclick="alert('Source IP: {{ row.ip_src }}\nDestination IP: {{ row.ip_dst }}\nAnomaly: {{ row.anomaly }}')">
+          <td>{{ row.frame_len }}</td>
+          <td>{{ row.ip_src }}</td>
+          <td>{{ row.ip_dst }}</td>
+          <td>{{ row.anomaly }}</td>
+          <td>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ (row.frame_len | int) / 10 }}%;"></div>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    function showSection(id) {
+      const allBoxes = document.querySelectorAll('.admin-box, .analyst-box, .guest-box');
+      allBoxes.forEach(box => box.style.display = 'none');
+      const target = document.getElementById(id);
+      if (target) target.style.display = 'block';
+    }
+
+    fetch("/chart-data")
+      .then(res => res.json())
+      .then(data => {
+        new Chart(document.getElementById('anomalyChart'), {
+          type: 'bar',
+          data: {
+            labels: Object.keys(data.anomalies),
+            datasets: [{
+              label: 'Anomaly Frequency',
+              data: Object.values(data.anomalies),
+              backgroundColor: 'orange'
+            }]
+          },
+          options: { responsive: true }
+        });
+
+        new Chart(document.getElementById('sourceChart'), {
+          type: 'bar',
+          data: {
+labels: Object.keys(data.sources),
+            datasets: [{
+              label: 'Top Source IPs',
+              data: Object.values(data.sources),
+              backgroundColor: 'skyblue'
+            }]
+          },
+          options: { responsive: true }
+        });
+      });
+  </script>
+</body>
+</html>
